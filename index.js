@@ -821,13 +821,13 @@ Compatibilidade: ${compat}%.`, [autor, alvo]); return;
     // Se não tiver yt-dlp, manda o link do YouTube pra pessoa ouvir.
     const busca = encodeURIComponent(arg + ' música');
     const link = `https://www.youtube.com/results?search_query=${busca}`;
-    exec(`yt-dlp -x --audio-format mp3 -o "${__dirname}/musica.%(ext)s" "ytsearch1:${arg}"`, { timeout: 120000 }, async (err) => {
+    exec(`(yt-dlp -f "bestaudio[ext=m4a]/bestaudio" -o "${__dirname}/musica.m4a" "ytsearch1:${arg}" || python3 -m yt_dlp -f "bestaudio[ext=m4a]/bestaudio" -o "${__dirname}/musica.m4a" "ytsearch1:${arg}")`, { timeout: 120000 }, async (err) => {
       if (err) {
         await responder(sock, msg, `🎵 Não consegui baixar "${arg}" aqui — tenta de novo, às vezes o YouTube bloqueia. Ouve aqui enquanto isso: ${link}`);
         return;
       }
       try {
-        const arquivo = path.join(__dirname, 'musica.mp3');
+        const arquivo = fs.existsSync(path.join(__dirname, 'musica.m4a')) ? path.join(__dirname, 'musica.m4a') : path.join(__dirname, 'musica.mp3');
         if (fs.existsSync(arquivo)) {
           await sock.sendMessage(jid, { audio: fs.readFileSync(arquivo), mimetype: 'audio/mp4', fileName: `${arg}.mp3` }, { quoted: msg });
           fs.unlinkSync(arquivo);
