@@ -821,7 +821,7 @@ Compatibilidade: ${compat}%.`, [autor, alvo]); return;
     // Se não tiver yt-dlp, manda o link do YouTube pra pessoa ouvir.
     const busca = encodeURIComponent(arg + ' música');
     const link = `https://www.youtube.com/results?search_query=${busca}`;
-    const YTDLP = '(__dirname.includes("render") || require("fs").existsSync(require("path").join(__dirname, "yt-dlp")) ? "./yt-dlp" : "yt-dlp")';
+    const YTDLP = (__dirname.includes("render") || fs.existsSync(path.join(__dirname, "yt-dlp"))) ? "./yt-dlp" : "yt-dlp";
     exec(`(${YTDLP} --no-check-certificate --extractor-args "youtube:player_client=android" -f "bestaudio[ext=m4a]/bestaudio" -o "${__dirname}/musica.m4a" "ytsearch1:${arg}" || yt-dlp --no-check-certificate --extractor-args "youtube:player_client=android" -f "bestaudio[ext=m4a]/bestaudio" -o "${__dirname}/musica.m4a" "ytsearch1:${arg}" || python3 -m yt_dlp --no-check-certificate --extractor-args "youtube:player_client=android" -f "bestaudio[ext=m4a]/bestaudio" -o "${__dirname}/musica.m4a" "ytsearch1:${arg}")`, { timeout: 120000 }, async (err, stdout, stderr) => {
       if (err) console.log('Erro musica yt-dlp:', String(err && err.message || err).slice(0, 300), 'STDOUT:', String(stdout || '').slice(0, 500), 'STDERR:', String(stderr || '').slice(0, 500));
       if (err) {
