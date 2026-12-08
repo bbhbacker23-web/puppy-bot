@@ -1197,7 +1197,11 @@ Leu tudo? Digita */regras aceitar* pra registrar.`); return;
   }
   if (comando === 'comprar') {
     if (!arg) { await responder(sock, msg, 'Me diz o que comprar: */comprar Coroa do Impostor* (ou */loja* pra ver tudo)'); return; }
-    const item = LOJA.find(i => i.nome.toLowerCase().includes(arg.toLowerCase()) || arg.toLowerCase().includes(i.nome.toLowerCase().split(' ')[0]));
+    const a = arg.toLowerCase();
+    const item = LOJA.find(i => i.nome.toLowerCase() === a)
+      || LOJA.find(i => i.nome.toLowerCase().includes(a))
+      || LOJA.find(i => a.includes(i.nome.toLowerCase()))
+      || LOJA.find(i => a.includes(i.nome.toLowerCase().split(' ')[0]));
     if (!item) { await responder(sock, msg, `Não achei "${arg}" na loja, amor. Usa /loja pra ver o que tem.`); return; }
     if ((eu.moedas || 0) < item.preco) { await responder(sock, msg, `Você tem ${eu.moedas || 0} SKYCOINS e o ${item.nome} custa ${item.preco}. Vai trabalhar, amor: /trabalhar`); return; }
     eu.moedas -= item.preco;
