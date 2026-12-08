@@ -821,7 +821,8 @@ Compatibilidade: ${compat}%.`, [autor, alvo]); return;
     // Se não tiver yt-dlp, manda o link do YouTube pra pessoa ouvir.
     const busca = encodeURIComponent(arg + ' música');
     const link = `https://www.youtube.com/results?search_query=${busca}`;
-    exec(`(yt-dlp -f "bestaudio[ext=m4a]/bestaudio" -o "${__dirname}/musica.m4a" "ytsearch1:${arg}" || python3 -m yt_dlp -f "bestaudio[ext=m4a]/bestaudio" -o "${__dirname}/musica.m4a" "ytsearch1:${arg}")`, { timeout: 120000 }, async (err) => {
+    exec(`(yt-dlp --extractor-args "youtube:player_client=android" -f "bestaudio[ext=m4a]/bestaudio" -o "${__dirname}/musica.m4a" "ytsearch1:${arg}" || python3 -m yt_dlp --extractor-args "youtube:player_client=android" -f "bestaudio[ext=m4a]/bestaudio" -o "${__dirname}/musica.m4a" "ytsearch1:${arg}")`, { timeout: 120000 }, async (err, stdout, stderr) => {
+      if (err) console.log('Erro musica yt-dlp:', String(err && err.message || err).slice(0, 500), String(stderr || '').slice(0, 500));
       if (err) {
         await responder(sock, msg, `🎵 Não consegui baixar "${arg}" aqui — tenta de novo, às vezes o YouTube bloqueia. Ouve aqui enquanto isso: ${link}`);
         return;
