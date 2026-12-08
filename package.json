@@ -1,0 +1,1 @@
+{"dependencies":{"@whiskeysockets/baileys":"latest","pino":"^9.0.0","qrcode-terminal":"^0.12.0"},"description":"Bot gratuito para grupo de WhatsApp de Among Us, usando Baileys (WhatsApp Web, não oficial).","main":"index.js","name":"bot-among-us-whatsapp","scripts":{"start":"node index.js"},"type":"commonjs","version":"1.0.0"}
