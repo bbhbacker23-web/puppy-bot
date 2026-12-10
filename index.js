@@ -327,6 +327,32 @@ try {
 
 // ---------- Estado da partida Among Us ----------
 let partida = null;
+
+// ---------- Wild Rift — personalizada 5v5 ----------
+const WR_ROTAS = {
+  top: { nome: 'Top', emoji: '🛡️', campeoes: ['Garen', 'Darius', 'Fiora', 'Camille', 'Jax', 'Renekton', 'Nasus', 'Tryndamere', 'Malphite', 'Shen', 'Kennen', 'Teemo', 'Singed', 'Dr. Mundo', 'Olaf', 'Jayce', 'Riven', 'Akali', 'Irelia', 'Sett', 'Yone', "K'Sante", 'Gnar', 'Volibear', 'Urgot', 'Ornn', 'Sion', 'Pantheon', 'Wukong', 'Aatrox', 'Mordekaiser', 'Vladimir', 'Kayle', 'Gragas'] },
+  jg: { nome: 'Jungle', emoji: '🌿', campeoes: ['Lee Sin', "Kha'Zix", 'Evelynn', 'Amumu', 'Vi', 'Jarvan IV', 'Xin Zhao', 'Graves', 'Master Yi', 'Shyvana', 'Rengar', 'Nunu e Willump', 'Warwick', 'Diana', 'Wukong', 'Gragas', 'Rammus', 'Kayn', 'Ekko', 'Camille', 'Pantheon', 'Tryndamere', 'Fiddlesticks', 'Hecarim', 'Lillia', 'Morgana', 'Talon', 'Nocturne', 'Shaco', "Rek'Sai", 'Viego', 'Briar', 'Kindred'] },
+  mid: { nome: 'Mid', emoji: '✨', campeoes: ['Ahri', 'Zed', 'Yasuo', 'Lux', 'Orianna', 'Twisted Fate', 'Akali', 'Katarina', 'Annie', 'Brand', 'Viktor', 'Zoe', 'Galio', 'Diana', 'Fizz', 'Kassadin', 'Veigar', 'Syndra', 'Seraphine', 'Aurelion Sol', 'Ekko', 'Yone', 'Irelia', 'Corki', 'Jayce', 'Pantheon', 'Malphite', 'Lissandra', 'Anivia', 'Xerath', 'Swain', 'Vladimir'] },
+  adc: { nome: 'ADC', emoji: '🏹', campeoes: ['Jinx', 'Ashe', 'Ezreal', 'Miss Fortune', 'Vayne', "Kai'Sa", 'Caitlyn', 'Tristana', 'Draven', 'Lucian', 'Jhin', 'Varus', 'Xayah', 'Samira', 'Senna', 'Zeri', 'Sivir', 'Twitch', "Kog'Maw", 'Corki', 'Akshan', 'Nilah', 'Kalista', 'Aphelios', 'Ziggs'] },
+  sup: { nome: 'Suporte', emoji: '💚', campeoes: ['Thresh', 'Blitzcrank', 'Leona', 'Lulu', 'Janna', 'Soraka', 'Nami', 'Sona', 'Yuumi', 'Braum', 'Alistar', 'Rakan', 'Pyke', 'Nautilus', 'Seraphine', 'Senna', 'Karma', 'Morgana', 'Zyra', 'Brand', 'Lux', 'Bard', 'Milio', 'Renata Glasc', 'Taric', 'Rell', 'Maokai'] },
+};
+const WR_ROTAS_ORDEM = ['top', 'jg', 'mid', 'adc', 'sup'];
+let partidaWR = null; // { azul: {top,jg,mid,adc,sup}, vermelho: {...} } — cada vaga: {id, nome, campeao} ou null
+function novoTimeWR() { return { top: null, jg: null, mid: null, adc: null, sup: null }; }
+function contarWR() {
+  if (!partidaWR) return 0;
+  return WR_ROTAS_ORDEM.reduce((n, r) => n + (partidaWR.azul[r] ? 1 : 0) + (partidaWR.vermelho[r] ? 1 : 0), 0);
+}
+function textoTimesWR() {
+  if (!partidaWR) return 'Não tem personalizada aberta, amor. Usa */wr* pra criar uma.';
+  const linha = (time, rota) => {
+    const j = time[rota];
+    const r = WR_ROTAS[rota];
+    return `${r.emoji} ${r.nome}: ${j ? `${j.nome} — *${j.campeao}*` : '_vaga livre_'}`;
+  };
+  const total = contarWR();
+  return `⚔️ *WILD RIFT — PERSONALIZADA 5v5* (${total}/10)\n\n🔵 *TIME AZUL*\n${WR_ROTAS_ORDEM.map(r => linha(partidaWR.azul, r)).join('\n')}\n\n🔴 *TIME VERMELHO*\n${WR_ROTAS_ORDEM.map(r => linha(partidaWR.vermelho, r)).join('\n')}${total === 10 ? '\n\n🎮 *PERSONALIZADA FECHADA!* Abre o Wild Rift > Personalizada e bora, 10/10! 🔥' : '\n\nEscolhe sua rota: /topchampion /jgchampion /midchampion /adcchampion /supchampion'}`;
+}
 const advertencias = new Map();
 const ultimaMensagemPorUsuario = new Map(); // grupo|jid -> timestamp da última mensagem (pra frase de demora: 24h sem falar)
 try {
@@ -563,6 +589,13 @@ async function tratarMensagem(sock, msg) {
 /addsala CODIGO / /sala / /mapa Polus
 /impostor — só no privado
 /cancelar — cancela a partida
+
+` +
+      `⚔️ *WILD RIFT — PERSONALIZADA 5v5*
+/wr — criar/ver a personalizada
+/topchampion / /jgchampion / /midchampion / /adcchampion / /supchampion — escolhe a rota e eu sorteio seu campeão
+/times — ver os dois times
+/wrcancelar — cancela a personalizada
 
 ` +
       `🎲 *JOGOS*
@@ -917,6 +950,32 @@ Compatibilidade: ${compat}%.`, [autor, alvo]); return;
     if (!partida || partida.jogadores.length < 4) { await responder(sock, msg, 'Precisa de pelo menos 4 jogadores, gatinho.'); return; }
     const sorteados = [...partida.jogadores].sort(() => Math.random() - 0.5).slice(0, 2);
     await responder(sock, msg, `🕵️ *IMPOSTORES SORTEADOS:*\n${sorteados.map(j => `• ${j.nome}`).join('\n')}\n\nNão conta pra ninguém! 🤫`); return;
+  }
+  // ----- Wild Rift — personalizada 5v5 -----
+  if (comando === 'wr') {
+    if (!partidaWR) partidaWR = { azul: novoTimeWR(), vermelho: novoTimeWR() };
+    await responder(sock, msg, `⚔️ *PERSONALIZADA WILD RIFT CRIADA!*\n\n10 jogadores, 2 times de 5. Escolhe sua rota que eu sorteio o campeão:\n/topchampion 🛡️ /jgchampion 🌿 /midchampion ✨ /adcchampion 🏹 /supchampion 💚\n\n${textoTimesWR()}`); return;
+  }
+  if (comando === 'times' || comando === 'wrtimes') { await responder(sock, msg, textoTimesWR()); return; }
+  if (comando === 'wrcancelar') { partidaWR = null; await responder(sock, msg, '❌ Personalizada cancelada. Usa */wr* pra criar outra.'); return; }
+  const rotaPorComando = { topchampion: 'top', jgchampion: 'jg', junglechampion: 'jg', midchampion: 'mid', adcchampion: 'adc', supchampion: 'sup', suportechampion: 'sup' };
+  if (rotaPorComando[comando]) {
+    const rota = rotaPorComando[comando];
+    const r = WR_ROTAS[rota];
+    if (!partidaWR) partidaWR = { azul: novoTimeWR(), vermelho: novoTimeWR() };
+    // tira o jogador de onde ele estava (troca de rota ou novo sorteio)
+    for (const time of [partidaWR.azul, partidaWR.vermelho]) for (const k of WR_ROTAS_ORDEM) if (time[k] && time[k].id === autor) time[k] = null;
+    let time = null, cor = '';
+    if (!partidaWR.azul[rota]) { time = partidaWR.azul; cor = '🔵 AZUL'; }
+    else if (!partidaWR.vermelho[rota]) { time = partidaWR.vermelho; cor = '🔴 VERMELHO'; }
+    else { await responder(sock, msg, `😅 As duas vagas de ${r.nome} já estão ocupadas, amor. Tenta outra rota ou espera alguém sair.`); return; }
+    const usados = [];
+    for (const t of [partidaWR.azul, partidaWR.vermelho]) for (const k of WR_ROTAS_ORDEM) if (t[k]) usados.push(t[k].campeao);
+    const livres = r.campeoes.filter(c => !usados.includes(c));
+    const campeao = aleatorio(livres.length ? livres : r.campeoes);
+    time[rota] = { id: autor, nome: nomeAutor, campeao };
+    const total = contarWR();
+    await responder(sock, msg, `${r.emoji} *${nomeAutor} vai de ${campeao}* no ${r.nome} — Time ${cor}! (${total}/10)\n\n${textoTimesWR()}`); return;
   }
   if (comando === 'regras') {
     if (arg.toLowerCase().trim() === 'aceitar') {
